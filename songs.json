@@ -84,6 +84,14 @@
       "file": "songs/la-cosecha.txt",
       "url": "https://www.youtube.com/watch?v=BAtujJxqgVY",
       "audio": "audio/la-cosecha-pista.wav"
-    }
+    },
+   
+    {
+      "id": "prenda-del-alma",
+      "title": "Prenda Del Alma",
+      "file": "songs/prenda-del-alma.txt",
+      "url": "https://www.youtube.com/watch?v=BAtujJxqgVY",
+      "audio": "audio/la-cosecha-pista.wav"
+    } 
   ]
 }
