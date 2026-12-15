@@ -10,7 +10,7 @@ test('complete library works offline after reload, including audio ranges', asyn
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.locator('#songSelect option')).toHaveCount(13);
+  await expect(page.locator('#songSelect option')).toHaveCount(require('../songs.json').songs.length);
   const catalog = await page.evaluate(async () => (await (await fetch('songs.json')).json()).songs);
   for (const song of catalog) {
     await page.locator('#songSelect').selectOption(song.id);

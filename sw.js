@@ -1,5 +1,5 @@
 const VERSION = 'lyriccue-v1';
-const SHELL = `${VERSION}-shell`;
+const SHELL = `${VERSION}-shell-v2`;
 const MEDIA = `${VERSION}-media`;
 const scope = self.registration.scope;
 const local = path => new URL(path, scope).href;

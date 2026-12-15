@@ -80,7 +80,16 @@
             <h2 id="stageTitle">Cargando canciones…</h2>
             <p class="stage-artist" id="stageArtist"></p>
           </div>
-          <div class="status-pill" id="statusPill">Ready</div>
+          <div class="stage-actions">
+            <button id="shareSong" class="share-button" type="button" title="Compartir canción" aria-label="Compartir canción" disabled>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
+                <path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4" />
+              </svg>
+            </button>
+            <div class="status-pill" id="statusPill">Ready</div>
+            <p id="shareStatus" class="share-status" role="status"></p>
+          </div>
         </header>
 
         <div class="stage" id="stage" tabindex="0">

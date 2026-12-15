@@ -1,6 +1,8 @@
 const publishedSongsPath = "songs.json";
 
 const els = {
+  shareSong: document.querySelector("#shareSong"),
+  shareStatus: document.querySelector("#shareStatus"),
   playbackRate: document.querySelector("#playbackRate"),
   rateHint: document.querySelector("#rateHint"),
   songPlayer: document.querySelector("#songPlayer"),
@@ -40,7 +42,7 @@ let settingsFrame = null;
 
 async function loadSongs() {
   songs = await loadPublishedSongs();
-  selectedId = songs[0]?.id || null;
+  selectedId = linkedSongId();
 }
 
 async function loadPublishedSongs() {
@@ -137,8 +139,56 @@ function currentSong() {
   return songs.find((song) => song.id === selectedId) || songs[0];
 }
 
+function linkedSongId() {
+  const id = new URLSearchParams(location.hash.slice(1)).get("song");
+  return songs.find(song => song.id === id)?.id || songs[0]?.id || null;
+}
+
+function songLink(id) {
+  const url = new URL(location.href);
+  url.hash = new URLSearchParams({ song: id }).toString();
+  return url.href;
+}
+
+let shareStatusTimer;
+function showShareStatus(message) {
+  clearTimeout(shareStatusTimer);
+  els.shareStatus.textContent = message;
+  if (message) shareStatusTimer = setTimeout(() => { els.shareStatus.textContent = ""; }, 5000);
+}
+
+els.shareSong.addEventListener("click", async () => {
+  const song = currentSong();
+  if (!song) return;
+  const url = songLink(song.id);
+  showShareStatus("");
+  els.shareSong.disabled = true;
+  try {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `${song.title} · LyricCue`, url });
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      showShareStatus("Enlace copiado. Pégalo en la aplicación que prefieras.");
+    } catch {
+      window.prompt("Copia este enlace para compartir la canción:", url);
+    }
+  } finally {
+    els.shareSong.disabled = !currentSong();
+  }
+});
+window.addEventListener("hashchange", () => selectSong(linkedSongId()));
+
 function selectSong(id) {
-  selectedId = id;
+  selectedId = songs.find(song => song.id === id)?.id || songs[0]?.id || null;
+  els.shareSong.disabled = !selectedId;
+  showShareStatus("");
+  if (selectedId) history.replaceState(null, "", songLink(selectedId));
   const song = currentSong() || { title: "No hay canciones disponibles", artist: "Revisa songs.json y los archivos songs/*.txt", lyrics: "" };
   els.stageTitle.textContent = song.title;
   els.stageArtist.textContent = song.artist || "Unknown artist";

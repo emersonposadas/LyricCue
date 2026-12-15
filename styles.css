@@ -635,3 +635,20 @@ body[data-theme="paper"] .lyrics.colored .lyric-segment[data-color="3"] { color:
 .control-section[hidden] { display: none; }
 
 .song-player audio { width: 100%; margin: 8px 0; }
+
+.stage-actions { position: relative; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.share-button {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  padding: 0; border: 1px solid var(--stage-line); border-radius: 999px;
+  background: transparent; color: var(--stage-muted);
+  transition: background 150ms, color 150ms, border-color 150ms;
+}
+.share-button:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
+.share-button:active:not(:disabled) { background: var(--accent-strong); }
+.share-status:not(:empty) {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 3;
+  width: max-content; max-width: min(280px, 85vw); padding: 10px 14px;
+  border: 1px solid var(--stage-line); border-radius: 8px;
+  background: var(--stage-bg); color: var(--stage-ink); font-size: 13px;
+  box-shadow: var(--shadow);
+}
