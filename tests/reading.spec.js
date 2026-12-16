@@ -72,7 +72,7 @@ test('library uses repo files and ignores old browser songs and inline lyrics', 
   await expect(page.locator('#lyricsDisplay')).toContainText('Second verse');
   await page.route('**/songs/repo.txt', route => route.fulfill({ status: 404 }));
   await page.reload();
-  await expect(page.locator('#stageTitle')).toHaveText('No hay canciones disponibles');
+  await expect(page.locator('#stageTitle')).toHaveText('Canción no disponible');
   await expect(page.locator('#songSelect option')).toHaveCount(0);
   await expect(page.locator('#lyricsDisplay')).toHaveText('');
 });

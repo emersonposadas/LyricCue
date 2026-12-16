@@ -26,6 +26,8 @@ Open [localhost:4173](http://localhost:4173). Installing npm dependencies is onl
 
 Use the share icon beside the song title to share a direct link through your device's share menu. If native sharing is unavailable, the app copies the link (or offers manual copying). Links such as `#song=prenda-del-alma` open the selected song directly, including distinct backing-track versions. Native sharing and clipboard access depend on browser support and generally require HTTPS or localhost.
 
+Unknown or unavailable song links show an explicit message instead of opening a different song. The app, catalog and lyrics revalidate online on every load. Downloaded audio refreshes after 24 hours when requested online; expired downloads remain available offline.
+
 ## Reading and rehearsal
 
 Select a song, then choose **Modo de lectura**:

@@ -11,7 +11,9 @@ test('shared links open the exact song and survive reload and selection', async 
   await page.evaluate(() => { location.hash = 'song=prenda-del-alma'; });
   await expect(page.locator('#songSelect')).toHaveValue('prenda-del-alma');
   await page.goto('/#song=unknown');
-  await expect(page.locator('#songSelect')).toHaveValue('me-persigue-tu-sombra');
+  await expect(page.locator('#stageTitle')).toHaveText('Canción no disponible');
+  await expect(page.locator('#shareSong')).toBeDisabled();
+  await expect(page).toHaveURL(/#song=unknown$/);
 });
 
 test('native share receives current song link and cancellation stays silent', async ({ page }) => {

@@ -26,7 +26,6 @@ const els = {
   stage: document.querySelector("#stage"),
   stageTitle: document.querySelector("#stageTitle"),
   stageArtist: document.querySelector("#stageArtist"),
-  statusPill: document.querySelector("#statusPill"),
   lyricsDisplay: document.querySelector("#lyricsDisplay"),
   themeButtons: [...document.querySelectorAll("[data-theme]")]
 };
@@ -136,12 +135,12 @@ function renderSongOptions() {
 }
 
 function currentSong() {
-  return songs.find((song) => song.id === selectedId) || songs[0];
+  return songs.find((song) => song.id === selectedId);
 }
 
 function linkedSongId() {
   const id = new URLSearchParams(location.hash.slice(1)).get("song");
-  return songs.find(song => song.id === id)?.id || songs[0]?.id || null;
+  return id !== null ? id : songs[0]?.id || null;
 }
 
 function songLink(id) {
@@ -185,11 +184,11 @@ els.shareSong.addEventListener("click", async () => {
 window.addEventListener("hashchange", () => selectSong(linkedSongId()));
 
 function selectSong(id) {
-  selectedId = songs.find(song => song.id === id)?.id || songs[0]?.id || null;
+  selectedId = songs.find(song => song.id === id)?.id || null;
   els.shareSong.disabled = !selectedId;
   showShareStatus("");
   if (selectedId) history.replaceState(null, "", songLink(selectedId));
-  const song = currentSong() || { title: "No hay canciones disponibles", artist: "Revisa songs.json y los archivos songs/*.txt", lyrics: "" };
+  const song = currentSong() || { title: id ? "Canción no disponible" : "No hay canciones disponibles", artist: id ? "No se encontró la canción del enlace. Conéctate y vuelve a intentarlo, o elige otra canción." : "Revisa songs.json y los archivos songs/*.txt", lyrics: "" };
   els.stageTitle.textContent = song.title;
   els.stageArtist.textContent = song.artist || "Unknown artist";
   renderSongPlayer(song);
@@ -335,7 +334,6 @@ function fitLyrics() {
   els.fitHint.textContent = size < 22
     ? "Letra pequeña: usa pantalla completa o desplazamiento para leer a distancia."
     : "Tamaño automático. Usa pantalla completa para aprovechar más espacio.";
-  els.statusPill.textContent = "Fits";
 }
 
 function slugify(value, index) {
@@ -377,17 +375,12 @@ function scheduleStageSync(progress = getScrollProgress()) {
     fitLyrics();
     scrollCeiling = getMaxScroll();
     setPromptOffset(progress * scrollCeiling);
-
-    if (els.readingMode.value === "scroll" && !isPlaying && promptOffset <= 1) {
-      els.statusPill.textContent = "Ready";
-    }
   });
 }
 
 function setPlaying(nextState) {
   const maxScroll = getMaxScroll();
   if (nextState && maxScroll <= 0) {
-    els.statusPill.textContent = "Fits";
     return;
   }
 
@@ -399,7 +392,6 @@ function setPlaying(nextState) {
   els.playPause.setAttribute("aria-pressed", String(isPlaying));
   els.playIcon.textContent = isPlaying ? "Ⅱ" : "▶";
   els.playLabel.textContent = isPlaying ? "Pause" : "Start";
-  els.statusPill.textContent = isPlaying ? "Rolling" : "Ready";
 
   if (isPlaying) {
     // Returning from mobile settings can leave most of the stage above the
@@ -426,7 +418,6 @@ function scrollLoop(timestamp) {
 
   if (nearEnd) {
     setPlaying(false);
-    els.statusPill.textContent = "Done";
     return;
   }
 
@@ -456,15 +447,10 @@ function restartScroll() {
   if (isPlaying) {
     setPlaying(false);
   }
-  els.statusPill.textContent = "Ready";
 }
 
 function nudgePrompt(delta) {
   setPromptOffset(promptOffset + delta);
-  if (!isPlaying) {
-    const maxScroll = getMaxScroll();
-    els.statusPill.textContent = promptOffset >= maxScroll - 2 ? "Done" : "Paused";
-  }
 }
 
 els.readingMode.addEventListener("change", () => {
@@ -495,9 +481,6 @@ els.stage.addEventListener(
   (event) => {
     event.preventDefault();
     setPromptOffset(promptOffset + event.deltaY);
-    if (!isPlaying) {
-      els.statusPill.textContent = promptOffset > 0 ? "Paused" : "Ready";
-    }
   },
   { passive: false }
 );
@@ -588,9 +571,6 @@ window.addEventListener("keydown", (event) => {
     case "End":
       event.preventDefault();
       setPromptOffset(getMaxScroll());
-      if (!isPlaying) {
-        els.statusPill.textContent = "Done";
-      }
       break;
     default:
       if (event.key.toLowerCase() === "r") {
@@ -617,7 +597,15 @@ init();
 const offlineButton = document.querySelector("#prepareOffline");
 const offlineStatus = document.querySelector("#offlineStatus");
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").then(() => {
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloadingForUpdate = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (hadController && !reloadingForUpdate) {
+      reloadingForUpdate = true;
+      location.reload();
+    }
+  });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(() => {
     offlineButton.disabled = false;
     offlineStatus.textContent = "Descarga la biblioteca antes de desconectarte.";
   }).catch(() => { offlineStatus.textContent = "El modo sin conexión requiere HTTPS o localhost."; });

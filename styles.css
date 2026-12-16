@@ -274,17 +274,6 @@ output {
   font-weight: 800;
 }
 
-.status-pill {
-  min-width: 88px;
-  padding: 10px 14px;
-  border: 1px solid var(--stage-line);
-  border-radius: 999px;
-  color: var(--stage-muted);
-  text-align: center;
-  font-weight: 850;
-  font-variant-numeric: tabular-nums;
-}
-
 .stage {
   position: relative;
   overflow: hidden;
@@ -513,7 +502,6 @@ select { min-width: 0; }
 @media (max-height: 500px) {
   .stage-kicker, .stage-artist { display: none; }
   .stage-topline h2 { font-size: 20px; margin: 0; }
-  .status-pill { padding: 4px 10px; }
   .stage-controls { grid-template-columns: minmax(0, 1fr) minmax(200px, 1fr); }
   .stage { padding-top: 12px; padding-bottom: 12px; }
 }

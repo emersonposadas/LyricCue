@@ -33,3 +33,26 @@ test('complete library works offline after reload, including audio ranges', asyn
   const invalid = await page.evaluate(async () => (await fetch('audio/la-chona.wav', { headers: { Range: 'bytes=999999999-' } })).status);
   expect(invalid).toBe(416);
 });
+
+test('online loads refresh stale content and expired audio with the service worker active', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop');
+  await page.goto('/#song=prenda-del-alma');
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  const result = await page.evaluate(async () => {
+    const keys = await caches.keys();
+    const shell = await caches.open(keys.find(key => key.includes('-shell-')));
+    await shell.put('songs.json', new Response('{"songs":[]}', { headers: { 'X-LyricCue-Cached-At': String(Date.now()) } }));
+    const media = await caches.open(keys.find(key => key.endsWith('-media')) || 'lyriccue-v1-media');
+    const path = 'audio/la-chona.wav';
+    await media.put(path, new Response('expired audio', { headers: { 'X-LyricCue-Cached-At': String(Date.now() - 25 * 60 * 60 * 1000) } }));
+    const catalog = await (await fetch('songs.json')).json();
+    const audio = await fetch(path, { headers: { Range: 'bytes=0-3' } });
+    return { count: catalog.songs.length, status: audio.status, signature: await audio.text(), timestamp: (await media.match(path)).headers.get('X-LyricCue-Cached-At') };
+  });
+  expect(result.count).toBe(require('../songs.json').songs.length);
+  expect(result.status).toBe(206);
+  expect(result.signature).toBe('RIFF');
+  expect(Date.now() - Number(result.timestamp)).toBeLessThan(60000);
+  await page.reload();
+  await expect(page.locator('#songSelect')).toHaveValue('prenda-del-alma');
+});
