@@ -185,6 +185,8 @@ The project is designed to be served directly from the repository root on GitHub
 
 No build artifacts or server-side application are required. Push approved changes to `main` and allow GitHub Pages to finish deployment.
 
+After each successful `pages build and deployment` run on `main`, `.github/workflows/cleanup-pages-artifacts.yml` removes older `github-pages` artifacts from completed Pages runs. It keeps the newly deployed artifact and leaves newer artifacts and active runs untouched. Failed deployments do not trigger cleanup. The workflow takes effect once it is on the default branch; GitHub's retention period still applies to the remaining artifact.
+
 When changing `app.js` or `styles.css`, also update their `?v=` values in `index.html` to invalidate cached assets. The current convention uses the first 12 hexadecimal characters of each file's SHA-256 hash.
 
 | File | Purpose |
