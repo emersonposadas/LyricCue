@@ -1,0 +1,63 @@
+name: Clean up old Pages artifacts
+
+on:
+  workflow_run:
+    workflows: [pages build and deployment]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: write
+
+concurrency:
+  group: cleanup-pages-artifacts
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Keep the latest deployed Pages artifact
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const completedRun = context.payload.workflow_run;
+            const artifacts = await github.paginate(
+              github.rest.actions.listArtifactsForRepo,
+              { owner, repo, name: 'github-pages', per_page: 100 }
+            );
+            const current = artifacts
+              .filter(a => a.workflow_run?.id === completedRun.id && !a.expired)
+              .sort((a, b) => b.id - a.id)[0];
+
+            // If the deployment artifact is gone, retain previous artifacts.
+            if (!current) {
+              core.info('No artifact for this deployment; skipping cleanup.');
+              return;
+            }
+
+            const runs = new Map();
+            for (const artifact of artifacts) {
+              if (artifact.name !== 'github-pages' || artifact.id >= current.id ||
+                  artifact.workflow_run?.head_branch !== 'main') continue;
+
+              const runId = artifact.workflow_run.id;
+              if (!runs.has(runId)) {
+                const { data } = await github.rest.actions.getWorkflowRun({
+                  owner, repo, run_id: runId
+                });
+                runs.set(runId, data);
+              }
+              const run = runs.get(runId);
+              // Never remove artifacts belonging to an active or unrelated run.
+              if (run.status !== 'completed' ||
+                  run.workflow_id !== completedRun.workflow_id) continue;
+
+              await github.rest.actions.deleteArtifact({
+                owner, repo, artifact_id: artifact.id
+              });
+              core.info(`Deleted old Pages artifact ${artifact.id}`);
+            }
+            core.info(`Kept Pages artifact ${current.id}`);
