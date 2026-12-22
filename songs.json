@@ -91,6 +91,13 @@
       "file": "songs/prenda-del-alma.txt",
       "url": "https://www.youtube.com/watch?v=3lFdK361wwU",
       "audio": "audio/prenda-del-alma.wav"
-    } 
+    }, 
+    {
+      "id": "moneda-sin-valor",
+      "title": "Moneda Sin Valor",
+      "file": "songs/moneda-sin-valor.txt",
+      "url": "https://www.youtube.com/watch?v=3lFdK361wwA",
+      "audio": "audio/prenda-del-alma1.wav"
+    }
   ]
 }
